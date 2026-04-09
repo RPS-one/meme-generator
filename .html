@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор мемов</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    h1 { color: #333; }
+    #canvas {
+      background: #eee;
+      border-radius: 8px;
+      margin: 20px auto;
+      display: block;
+      max-width: 100%;
+    }
+    input, button {
+      padding: 10px 15px;
+      margin: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    button {
+      #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .controls {
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Генератор мемов</h1>
+    <p>Загрузите картинку, введите текст сверху и снизу — получите мем!</p>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <div class="controls">
+      <input type="text" id="topText" placeholder="Текст сверху">
+      <input type="text" id="bottomText" placeholder="Текст снизу">
+      <button onclick="generateMeme()">Сгенерировать</button>
+      <button onclick="downloadMeme()">Скачать</button>
+    </div>
+
+    <canvas id="canvas" width="600" height="400"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let img = null;
+
+    document.getElementById('imageInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        img = new Image();
+        img.onload = () => {
+          drawImage();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function drawImage() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (img) {
+        const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        const x = (canvas.width - w) / 2;
+        const y = (canvas.height - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+        drawText();
+      }
+    }
+
+    function drawText() {
+      const top = document.getElementById('topText').value.toUpperCase();
+      const bottom = document.getElementById('bottomText').value.toUpperCase();
+      const fontSize = 32;
+      ctx.font = `${fontSize}px Impact, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'white';
+      ctx.strokeStyle = 'black';
+      ctx.lineWidth = 3;
+
+      // Текст сверху
+      if (top) {
+        ctx.strokeText(top, canvas.width / 2, fontSize + 20);
+        ctx.fillText(top, canvas.width / 2, fontSize + 20);
+      }
+      // Текст снизу
+      if (bottom) {
+        ctx.strokeText(bottom, canvas.width / 2, canvas.height - 10);
+        ctx.fillText(bottom, canvas.width / 2, canvas.height - 10);
+      }
+    }
+
+    function generateMeme() {
+      if (!img) {
+        alert('Сначала загрузите картинку!');
+        return;
+      }
+      drawImage();
+    }
+
+    function downloadMeme() {
+      const link = document('a');
+      link.download = 'meme.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Авто-генерация при загрузке изображения
+    window.addEventListener('load', () => {
+      document.getElementById('topText').value = 'ВЕРХ';
+      document.getElementById('bottomText').value = 'НИЗ';
+      drawImage();
+    });
+  </script>
+</body>
+</html>
